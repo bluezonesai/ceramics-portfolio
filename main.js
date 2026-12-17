@@ -1,5 +1,5 @@
 (() => {
-  const WORKS = [2, 10, 12, 6, 4, 9, 8, 1].map(n => `img/crop-${n}.jpg`);
+  const WORKS = [2, 10, 12, 6, 11, 9, 8, 1].map(n => `img/crop-${n}.jpg`);
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const body = document.body;
 
