@@ -1,5 +1,5 @@
 (() => {
-  const WORKS = [2, 4, 6, 8, 1, 5, 7, 3].map(n => `img/crop-${n}.jpg`);
+  const WORKS = [2, 10, 12, 6, 4, 9, 8, 1].map(n => `img/crop-${n}.jpg`);
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const body = document.body;
 
@@ -27,25 +27,32 @@
       frame.appendChild(i);
       return i;
     });
-    const duration = firstVisit ? 2400 : 900;
+    const duration = firstVisit ? 2800 : 1100;
+    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     let done = false;
     const run = () => {
       if (done) return; done = true;
-      const t0 = Date.now();
-      let shown = -1;
+      const t0 = performance.now();
+      let shown = -1, z = 1, ended = false;
       const live = imgs.filter(im => im.complete && im.naturalWidth);
       const seq = live.length ? live : imgs;
-      const timer = setInterval(() => {
-        const el = Math.max(0, Date.now() - t0);
+      const slot = duration / seq.length;
+      const update = fromFrame => {
+        if (ended) return;
+        const el = Math.max(0, performance.now() - t0);
         const p = Math.min(1, el / duration);
-        const idx = Math.min(seq.length - 1, Math.floor(el / (duration / seq.length)));
+        const idx = Math.min(seq.length - 1, Math.floor(el / slot));
         if (idx !== shown) {
-          imgs.forEach(im => im.classList.toggle('on', im === seq[idx]));
+          seq[idx].style.zIndex = z++;   // newest photo fades in on top of the last
+          seq[idx].classList.add('on');
           shown = idx;
         }
-        count.textContent = String(Math.round(p * 100)).padStart(3, '0');
-        if (p >= 1) { clearInterval(timer); setTimeout(finish, 180); }
-      }, 30);
+        count.textContent = String(Math.round(ease(p) * 100)).padStart(3, '0');
+        if (p >= 1) { ended = true; clearInterval(backup); setTimeout(finish, 350); return; }
+        if (fromFrame === true) requestAnimationFrame(() => update(true));
+      };
+      const backup = setInterval(() => update(false), 100); // keeps going even if animation frames pause
+      requestAnimationFrame(() => update(true));
     };
     // wait until every photo has loaded (or 2.5s max) so no blank frames
     let pending = imgs.length;
@@ -62,8 +69,8 @@
     function finish() {
       if (finished) return; finished = true;
       loader.classList.add('is-out');
-      setTimeout(() => { body.classList.remove('is-loading'); start(); }, 450);
-      setTimeout(() => loader.remove(), 1000);
+      setTimeout(() => { body.classList.remove('is-loading'); start(); }, 550);
+      setTimeout(() => loader.remove(), 1500);
     }
   }
 
@@ -78,7 +85,7 @@
       if (a.getAttribute('href') === here) { e.preventDefault(); return; }
       e.preventDefault();
       curtain.classList.add('is-in');
-      setTimeout(() => { location.href = a.href; }, 600);
+      setTimeout(() => { location.href = a.href; }, 700);
     });
   });
   window.addEventListener('pageshow', e => { if (e.persisted) curtain.classList.remove('is-in'); });
