@@ -13,21 +13,21 @@
     observe();
   }
 
-  if (!loader || reduce) {
+  if (!loader || reduce || !firstVisit) {
     if (loader) loader.remove();
     body.classList.remove('is-loading');
     start();
   } else {
     const frame = loader.querySelector('.loader__frame');
     const count = loader.querySelector('.loader__count');
-    const list = firstVisit ? WORKS : WORKS.slice(0, 3).concat(loader.dataset.final || WORKS[0]);
+    const list = WORKS;
     const imgs = list.map(src => {
       const i = new Image();
       i.src = src; i.alt = ''; i.decoding = 'async';
       frame.appendChild(i);
       return i;
     });
-    const duration = firstVisit ? 2800 : 1100;
+    const duration = 2600;
     const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     let done = false;
     const run = () => {
@@ -85,7 +85,7 @@
       if (a.getAttribute('href') === here) { e.preventDefault(); return; }
       e.preventDefault();
       curtain.classList.add('is-in');
-      setTimeout(() => { location.href = a.href; }, 700);
+      setTimeout(() => { location.href = a.href; }, 400);
     });
   });
   window.addEventListener('pageshow', e => { if (e.persisted) curtain.classList.remove('is-in'); });
