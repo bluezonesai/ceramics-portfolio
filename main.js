@@ -90,6 +90,23 @@
   });
   window.addEventListener('pageshow', e => { if (e.persisted) curtain.classList.remove('is-in'); });
 
+  /* ---------- Header: frosted bar once scrolled, tucks away scrolling down ---------- */
+  const header = document.querySelector('.site-header');
+  if (header) {
+    let lastY = scrollY;
+    const onScroll = () => {
+      const y = Math.max(0, scrollY);
+      header.classList.toggle('is-scrolled', y > 40);
+      if (Math.abs(y - lastY) > 6) {
+        const lbOpen = document.querySelector('.lightbox.open');
+        header.classList.toggle('is-hidden', !lbOpen && y > lastY && y > 240);
+        lastY = y;
+      }
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
   /* ---------- Scroll reveals ---------- */
   function observe() {
     const els = document.querySelectorAll('.reveal, .mask');
